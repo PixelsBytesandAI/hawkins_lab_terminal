@@ -8,7 +8,7 @@ A 3D-printable access terminal inspired by Hawkins National Laboratory, built ar
 
 > Made by **Pixels & Bytes AI**. More builds on YouTube: [@PixelsBytesAI](https://www.youtube.com/@PixelsBytesAI)
 
-This is a prop and a learning project, not a security product. Don't use it to protect anything that matters.
+This is a prop and a learning project, not a security product. Don't use it to protect anything that matters. **Build it at your own risk:** see the [disclaimer](#disclaimer).
 
 ## What it does
 
@@ -98,6 +98,12 @@ The case is split so each part fits a 256 × 256 mm bed. The back cover comes of
 - **Housing supports:** the housing was designed to print without supports, but we added a few to the body as a precaution. Printing it with none is untested.
 - **Rear USB-C extension:** its data sheet gives no current rating. Check it for heat before you rely on it. See the [wiring guide](Documentation/Wiring-Guide.md#display-and-power).
 - **Full-screen browser at power-on:** the app can start by itself, but the guide doesn't cover opening the browser automatically.
+
+## Disclaimer
+
+This project is shared as is, with no warranty of any kind. If you build, change or use it, you do so at your own risk. To the extent the law allows, Pixels & Bytes AI is not liable for any injury, damage, loss or malfunction that results.
+
+The electronics, wiring and 3D-printed case haven't been safety tested or certified. Check your wiring before you power it on, use a certified power supply, and don't leave it running unattended until you trust your build.
 
 ## License
 
