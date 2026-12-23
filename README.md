@@ -2,6 +2,8 @@
 
 A 3D-printable access terminal inspired by Hawkins National Laboratory, built around the **Arduino VENTUNO Q**. Tap a badge, scan the matching finger, and the terminal decides whether you get in.
 
+**▶ Watch the build video:** [Can Vecna Get Past My Hawkins Lab Terminal?](https://youtu.be/WiK5iXxHYi0)
+
 ![The finished terminal, showing TAP BADGE on its screen](Documentation/images/terminal-photo.jpg)
 
 *The finished build. We printed the beacon dome in translucent gray PETG so the LED colours show clearly. The renders show it in red.*
