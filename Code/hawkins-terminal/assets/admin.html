@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Terminal setup</title>
+<style>
+  body { font: 16px system-ui, sans-serif; max-width: 720px; margin: 24px auto; padding: 0 16px; background: #10161a; color: #dfe8ec; }
+  input, button { font: inherit; padding: 8px 12px; margin: 4px 4px 4px 0; border-radius: 6px; border: 1px solid #4b6575; background: #1b262d; color: inherit; }
+  button { background: #2c5f7c; cursor: pointer; } button.bad { background: #7c2c2c; }
+  .user { border: 1px solid #33454f; border-radius: 8px; padding: 10px; margin: 10px 0; }
+  #msg { color: #ff9d8a; min-height: 1.5em; } #enroll { font-size: 1.3em; color: #8fe0a8; min-height: 1.5em; }
+  #main { display: none; }
+</style></head><body>
+<h1>Terminal setup</h1><div id="msg"></div>
+<form id="login"><input id="pin" type="password" placeholder="Setup PIN" autocomplete="off"><button>Enter setup</button></form>
+<div id="main">
+  <p>Badges and fingers do not open anything in setup mode. It closes by itself after 5 minutes.</p>
+  <div id="enroll"></div>
+  <form id="add"><b>New user</b><br>
+    <input id="name" placeholder="Name" maxlength="24"><input id="badge" placeholder="Tap a badge" readonly>
+    <label><input type="checkbox" id="cont"> Containment alert (Subject 011)</label> <button>Add</button></form>
+  <div id="users"></div>
+  <button id="exit">Leave setup</button> <button id="erase" class="bad">Erase every print on the reader</button>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+let pin = "", timer, busy = false;
+async function send(action, extra = {}) {
+  let r;
+  try {
+    r = await (await fetch("/api/admin", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ pin, action, ...extra }) })).json();
+  } catch { r = { ok: false, error: "No connection to the terminal" }; }
+  if (action !== "poll" || r.error) $("msg").textContent = r.error || "";
+  if (r.users) draw(r);
+  return r;
+}
+let drawn = "";
+function draw(r) {
+  $("main").style.display = r.setup ? "block" : "none";
+  $("login").style.display = r.setup ? "none" : "block";
+  if (!r.setup) clearInterval(timer);
+  $("enroll").textContent = r.enroll;
+  $("badge").value = r.badge || "";
+  const key = JSON.stringify([r.users, r.busy]);
+  if (key === drawn) return;
+  drawn = key;
+  $("users").replaceChildren(...r.users.map(u => {
+    const d = document.createElement("div");
+    d.className = "user";
+    const t = document.createElement("div");
+    t.textContent = `${u.name}${u.containment ? " [containment]" : ""}  badge ${u.badge}  ` +
+      `${u.slots.length} print(s)${u.active ? "" : "  DISABLED"}`;
+    const b = (label, fn, cls = "") => {
+      const e = document.createElement("button");
+      e.textContent = label; e.onclick = fn; e.className = cls; e.disabled = r.busy; return e;
+    };
+    d.append(t, b("Enroll a finger", () => send("enroll", { id: u.id })),
+      b(u.active ? "Disable" : "Enable", () => send("active", { id: u.id, active: !u.active })),
+      b("Remove", () => confirm(`Remove ${u.name}?`) && send("remove", { id: u.id }), "bad"));
+    return d;
+  }));
+}
+$("login").onsubmit = async e => {
+  e.preventDefault();
+  pin = $("pin").value; $("pin").value = "";
+  if ((await send("open")).ok) { clearInterval(timer); timer = setInterval(() => send("poll"), 500); }
+};
+$("add").onsubmit = async e => {
+  e.preventDefault();
+  if ((await send("add", { name: $("name").value, badge: $("badge").value, containment: $("cont").checked })).ok) {
+    $("name").value = ""; $("cont").checked = false;
+  }
+};
+$("exit").onclick = () => { clearInterval(timer); send("exit"); };
+$("erase").onclick = () => confirm("Erase every stored print? Everyone will need to enroll again.") && send("erase_all");
+</script></body></html>

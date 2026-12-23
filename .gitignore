@@ -1,0 +1,18 @@
+# Blender auto-backups
+*.blend1
+*.blend2
+
+# Made by the running app: users, badge IDs and the setup PIN
+data/
+.cache/
+__pycache__/
+
+# OS and Google Drive clutter
+desktop.ini
+Thumbs.db
+.DS_Store
+.tmp.drivedownload/
+.tmp.driveupload/
+
+# Editor settings
+.vscode/

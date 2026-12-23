@@ -1,0 +1,5 @@
+name: Hawkins Hardware Test
+icon: 🔧
+description: Checks the R503, RC522 and beacon
+
+bricks: []

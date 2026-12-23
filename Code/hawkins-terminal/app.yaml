@@ -1,0 +1,6 @@
+name: Hawkins Lab Terminal
+icon: 🚨
+description: Badge plus fingerprint access terminal
+
+bricks:
+  - arduino:web_ui
